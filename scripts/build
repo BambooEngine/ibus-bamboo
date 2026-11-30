@@ -1,6 +1,7 @@
 # Ibus bamboo
 ibus_e_name="ibus-engine-bamboo"
-version="0.8.5"
+# The version is set once, in the Makefile.
+version=$(sed -n 's/^version=//p' "$(dirname "$0")/../Makefile")
 
 # Go flags
 LDFLAGS="-w -s -X main.Version=${version}"
