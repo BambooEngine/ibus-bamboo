@@ -41,13 +41,22 @@ func loadEmojiOne(dataFile string) (*TrieNode, error) {
 	if err != nil {
 		return nil, err
 	}
-	json.Unmarshal(data, &c)
+	if err := json.Unmarshal(data, &c); err != nil && len(c) == 0 {
+		return nil, err
+	}
 	for k, v := range c {
 		var codePointStr string
+		var valid = true
 		for _, codePoint := range strings.Split(k, "-") {
-			if code, err := strconv.ParseInt(codePoint, 16, 32); err == nil {
-				codePointStr += string(rune(code))
+			code, err := strconv.ParseInt(codePoint, 16, 32)
+			if err != nil {
+				valid = false
+				break
 			}
+			codePointStr += string(rune(code))
+		}
+		if !valid {
+			continue
 		}
 		for _, ascii := range v.ASCII {
 			InsertTrie(trie, ascii, codePointStr)

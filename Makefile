@@ -28,7 +28,7 @@ version=0.8.5
 engine_dir=$(PREFIX)/share/$(pkg_name)
 ibus_dir=$(PREFIX)/share/ibus
 
-GOLDFLAGS=-ldflags "-w -s -X main.Version=$(version)
+GOLDFLAGS=-ldflags "-w -s -X main.Version=$(version)"
 
 rpm_src_dir=~/rpmbuild/SOURCES
 tar_file=$(pkg_name)-$(version).tar.gz

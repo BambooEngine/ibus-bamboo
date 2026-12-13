@@ -93,13 +93,17 @@ func (e *MacroTable) HasKey(key string) bool {
 	if e.autoCapitalizeMacro {
 		key = strings.ToLower(key)
 	}
-	return e.mTable[key] != ""
+	_, ok := e.mTable[key]
+	return ok
 }
 
 func (e *MacroTable) HasPrefix(key string) bool {
 	e.RLock()
 	defer e.RUnlock()
-	if e.mTable[key] != "" {
+	if e.autoCapitalizeMacro {
+		key = strings.ToLower(key)
+	}
+	if _, ok := e.mTable[key]; ok {
 		return true
 	}
 	for k := range e.mTable {

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io/ioutil"
 	"log"
-	"os/user"
+	"os"
 
 	"github.com/BambooEngine/bamboo-core"
 )
@@ -29,9 +29,11 @@ type Config struct {
 }
 
 func GetConfigDir(ngName string) string {
-	u, err := user.Current()
-	if err == nil {
-		return fmt.Sprintf(configDir, u.HomeDir, "bamboo")
+	if xdg := os.Getenv("XDG_CONFIG_HOME"); xdg != "" {
+		return fmt.Sprintf("%s/ibus-bamboo", xdg)
+	}
+	if home, err := os.UserHomeDir(); err == nil && home != "" {
+		return fmt.Sprintf(configDir, home, "bamboo")
 	}
 	return fmt.Sprintf(configDir, "~", "bamboo")
 }
@@ -67,7 +69,17 @@ func LoadConfig(engineName string) *Config {
 
 	data, err := ioutil.ReadFile(GetConfigPath(engineName))
 	if err == nil {
-		json.Unmarshal(data, &c)
+		if err := json.Unmarshal(data, &c); err != nil {
+			log.Printf("LoadConfig: %s", err)
+		}
+	}
+	// A config file with explicit nulls would leave nil maps behind;
+	// the engine writes to InputModeMapping on every focus event.
+	if c.InputModeMapping == nil {
+		c.InputModeMapping = map[string]int{}
+	}
+	if c.InputMethodDefinitions == nil {
+		c.InputMethodDefinitions = bamboo.GetInputMethodDefinitions()
 	}
 
 	return &c
@@ -79,6 +91,10 @@ func SaveConfig(c *Config, engineName string) {
 		return
 	}
 
+	if err := os.MkdirAll(GetConfigDir(engineName), 0755); err != nil {
+		log.Println(err)
+		return
+	}
 	err = ioutil.WriteFile(fmt.Sprintf(configFile, GetConfigDir(engineName), engineName), data, 0644)
 	if err != nil {
 		log.Println(err)

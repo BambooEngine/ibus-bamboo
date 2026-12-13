@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"ibus-bamboo/config"
 	"io/ioutil"
+	"log"
 	"os"
 	"unsafe"
 )
@@ -22,7 +23,6 @@ func saveFlags(flags C.guint) {
 	var (
 		cfg = config.LoadConfig(engineName)
 	)
-	config.SaveConfig(cfg, engineName)
 	cfg.IBflags = uint(flags)
 	config.SaveConfig(cfg, engineName)
 }
@@ -35,7 +35,7 @@ func saveConfigText(text *C.char) {
 	)
 	err := ioutil.WriteFile(cfgFn, []byte(cfgText), 0644)
 	if err != nil {
-		panic(err)
+		log.Printf("ui: save failed: %s", err)
 	}
 }
 
@@ -47,7 +47,7 @@ func saveMacroText(text *C.char) {
 	)
 	err := ioutil.WriteFile(macroFP, []byte(macroText), 0644)
 	if err != nil {
-		panic(err)
+		log.Printf("ui: save failed: %s", err)
 	}
 }
 
@@ -72,6 +72,12 @@ func saveShortcuts(ptr *C.guint32, length int) {
 
 func makeSliceFromPtr(ptr *C.guint32, size int) [10]uint32 {
 	var out [10]uint32
+	if ptr == nil || size <= 0 {
+		return out
+	}
+	if size > len(out) {
+		size = len(out)
+	}
 	slice := (*[1 << 28]C.guint32)(unsafe.Pointer(ptr))[:size:size]
 	for i, elem := range slice[:size] {
 		out[i] = uint32(elem)
@@ -90,12 +96,18 @@ func OpenGUI(engName string) {
 	)
 	mText, err := ioutil.ReadFile(macroFilePath)
 	if err != nil {
-		panic(err)
+		log.Printf("ui: read macro file: %s", err)
+		mText = []byte{}
 	}
 	data, err := json.MarshalIndent(cfg, "", "  ")
 	if err != nil {
-		panic(err)
+		log.Printf("ui: marshal config: %s", err)
+		return
 	}
 	os.Setenv("GTK_IM_MODULE", "gtk-im-context-simple")
-	C.openGUI(C.guint(cfg.IBflags), C.int(cfg.DefaultInputMode), s, C.int(size), C.CString(string(mText)), C.CString(string(data)))
+	cMText := C.CString(string(mText))
+	cData := C.CString(string(data))
+	C.openGUI(C.guint(cfg.IBflags), C.int(cfg.DefaultInputMode), s, C.int(size), cMText, cData)
+	C.free(unsafe.Pointer(cMText))
+	C.free(unsafe.Pointer(cData))
 }

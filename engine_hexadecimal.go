@@ -21,7 +21,6 @@
 package main
 
 import (
-	"fmt"
 	"log"
 	"strconv"
 
@@ -62,8 +61,9 @@ func (e *IBusBambooEngine) hexadecimalProcessKeyEvent(keyVal uint32, keyCode uin
 			if err != nil || value > 0x10ffff {
 				log.Println("Input is out of range")
 			} else {
-				log.Printf("Commit Text [%s]\n", fmt.Sprint(value))
-				e.CommitText(ibus.NewText(fmt.Sprint(value)))
+				var commitText = string(rune(value))
+				log.Printf("Commit Text [%s] (U+%04X)\n", commitText, value)
+				e.CommitText(ibus.NewText(commitText))
 			}
 		}
 		e.closeHexadecimalInput()
