@@ -1,29 +1,64 @@
 #bamboo { background: @theme_bg_color; color: @theme_fg_color; }
-#bamboo .heading { font-size: 1.5em; font-weight: bold; }
-#bamboo .caption { color: alpha(@theme_fg_color, .73); font-size: .93em; }
-#bamboo .group {
-  background: alpha(@theme_base_color, .54);
-  border: 1px solid alpha(@theme_fg_color, .12);
-  border-radius: 14px;
-}
+#bamboo .heading { font-size: 1.45em; font-weight: bold; }
+#bamboo .caption { color: alpha(@theme_fg_color, .68); font-size: .92em; }
+#bamboo .empty { color: alpha(@theme_fg_color, .55); padding: 22px; }
 #bamboo .field { font-weight: 600; }
-#bamboo button, #bamboo entry {
+#bamboo .group-title {
+  font-size: .85em; font-weight: bold; color: alpha(@theme_fg_color, .6);
+  margin-top: 6px; margin-left: 4px;
+}
+
+#bamboo .page { padding: 22px 26px 26px 26px; }
+
+#bamboo stacksidebar { border-right: 1px solid alpha(@theme_fg_color, .1); }
+#bamboo stacksidebar list { background: alpha(@theme_fg_color, .03); padding: 10px 8px; }
+#bamboo stacksidebar row {
+  border-radius: 8px; padding: 9px 14px; margin-bottom: 2px;
+  color: alpha(@theme_fg_color, .85);
+}
+#bamboo stacksidebar row label { font-weight: 600; }
+#bamboo stacksidebar row:hover { background: alpha(@theme_fg_color, .07); }
+#bamboo stacksidebar row:selected { background: #087c62; color: white; }
+
+#bamboo .group {
+  background: alpha(@theme_base_color, .55);
+  border: 1px solid alpha(@theme_fg_color, .12);
+  border-radius: 12px;
+}
+#bamboo list.group row { border-bottom: 1px solid alpha(@theme_fg_color, .08); }
+#bamboo list.group row:last-child { border-bottom: none; }
+#bamboo list.group row, #bamboo list.group row:hover { background: transparent; }
+#bamboo .row { padding: 12px 16px; }
+
+#bamboo button, #bamboo entry, #bamboo combobox button {
   border-radius: 8px; min-height: 30px; padding: 3px 12px;
   box-shadow: none; text-shadow: none;
 }
-#bamboo .keys button { background: alpha(@theme_fg_color, .06); border-color: transparent; }
-#bamboo .keys button:hover { background: alpha(@theme_fg_color, .12); }
-#bamboo .keys button:checked, #bamboo .apply, #bamboo switch:checked {
+#bamboo .linked button { background: alpha(@theme_fg_color, .06); border-color: transparent; }
+#bamboo .linked button:hover { background: alpha(@theme_fg_color, .12); }
+#bamboo .linked button:checked, #bamboo .apply, #bamboo switch:checked {
   background: #087c62; border-color: #087c62; color: white; font-weight: bold;
 }
 #bamboo .apply:hover { background: #096950; }
+#bamboo .apply:disabled { background: alpha(@theme_fg_color, .08); border-color: transparent;
+  color: alpha(@theme_fg_color, .4); }
 #bamboo entry:focus { border-color: #17ab87; }
+
+#bamboo .shortcut { min-width: 150px; font-family: monospace; font-weight: 600; }
+#bamboo .shortcut.listening { border-color: #17ab87; color: #17ab87; }
+
+#bamboo treeview.table { background: transparent; }
+#bamboo treeview.table header button { border-radius: 0; font-weight: bold; }
+#bamboo scrolledwindow.group { padding: 2px; }
+
+#bamboo .footer { padding: 10px 16px; }
+
 #bamboo .badge {
-  padding: 5px 11px; border-radius: 20px; background: alpha(@theme_fg_color, .08);
-  font-size: .93em; font-weight: 600;
+  padding: 4px 11px; border-radius: 20px; background: alpha(@theme_fg_color, .08);
+  font-size: .9em; font-weight: 600;
 }
 #bamboo .active { background: #c9f5df; color: #07563f; }
-#bamboo separator { background: alpha(@theme_fg_color,.12); min-height: 1px; }
+#bamboo separator { background: alpha(@theme_fg_color, .12); min-height: 1px; }
 #bamboo switch {
   background-image: none; border-radius: 16px; padding: 3px;
   min-width: 42px; min-height: 20px; color: transparent;
@@ -31,5 +66,10 @@
 #bamboo switch:checked { color: transparent; }
 #bamboo switch slider {
   background: white; min-width: 19px; min-height: 19px;
-  border: none; border-radius: 50%; box-shadow: 0 1px 3px alpha(black,.25);
+  border: none; border-radius: 50%; box-shadow: 0 1px 3px alpha(black, .25);
 }
+#bamboo switch { background-color: alpha(@theme_fg_color, .22); border: none; }
+#bamboo switch:checked { background-color: #087c62; }
+#bamboo switch:disabled { opacity: .5; }
+#bamboo stacksidebar separator { min-height: 0; background: transparent; }
+#bamboo .shortcut.unset { font-family: inherit; font-weight: normal; color: alpha(@theme_fg_color, .5); }
