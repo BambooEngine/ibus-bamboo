@@ -2,6 +2,18 @@
 set -eu
 cd "$(dirname "$0")/.."
 p="$HOME/.local"
+# A system-wide Bamboo registers the same IBus component and wins over this one.
+if [ -e /usr/share/ibus/component/bamboo.xml ]; then
+    echo "!! Bamboo đã được cài vào /usr (scripts/local-install.sh hoặc gói apt)." >&2
+    echo "   IBus sẽ dùng bản đó thay cho bản cài theo tài khoản. Gỡ bản /usr trước:" >&2
+    echo "     sudo make uninstall PREFIX=/usr     # nếu cài từ mã nguồn" >&2
+    echo "     sudo apt remove ibus-bamboo         # nếu cài từ apt/PPA" >&2
+    exit 1
+fi
+if [ ! -x ibus-engine-bamboo ]; then
+    echo "!! Chưa có file ibus-engine-bamboo. Chạy 'make' trước." >&2
+    exit 1
+fi
 mkdir -p "$p/lib/ibus-bamboo" "$p/share/ibus-bamboo" "$p/share/ibus/component" "$p/share/applications" "$p/bin" "$HOME/.config/ibus-bamboo"
 cp -R icons data "$p/share/ibus-bamboo/"
 install -m644 ui/bamboo-panel.css "$p/share/ibus-bamboo/"
