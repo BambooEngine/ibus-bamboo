@@ -15,8 +15,7 @@ Ngoài ra, bản fork cho phép **đặt chế độ gõ riêng cho từng trang
 ## Mục lục
 
 - [Cài đặt](#cài-đặt)
-  - [Cài lần đầu (Ubuntu GNOME)](#cài-lần-đầu-ubuntu-gnome)
-  - [Cài lần đầu (Linux Mint Cinnamon)](#cài-lần-đầu-linux-mint-cinnamon)
+  - [Cài lần đầu](#cài-lần-đầu)
   - [Cài extension cho Edge/Chrome](#cài-extension-cho-edgechrome)
   - [Cập nhật](#cập-nhật)
   - [Quay lại bản cũ](#quay-lại-bản-cũ)
@@ -28,123 +27,63 @@ Ngoài ra, bản fork cho phép **đặt chế độ gõ riêng cho từng trang
 
 ## Cài đặt
 
-Có hai cách cài. **Chỉ chọn một**: cả hai đều đăng ký bộ gõ tên `Bamboo` với IBus, cài cả hai thì IBus chỉ dùng bản trong `/usr`. Các script cài đặt sẽ báo lỗi nếu phát hiện bản kia đã có.
+Mọi distro đều cài bằng một lệnh, `./install.sh`. Bản cài gồm engine, **bảng điều khiển GTK** và **biểu tượng V/E trên khay hệ thống**.
 
-| | Cài vào `/usr` | Cài theo tài khoản |
+| Desktop | Biểu tượng V/E | Đã kiểm tra |
 |---|---|---|
-| Dành cho | Ubuntu GNOME | Linux Mint Cinnamon |
-| Đã kiểm tra | Ubuntu 22.04, Xorg (X11) | Linux Mint 22.3, X11 |
-| Cần `sudo` khi cài | Có | Không |
-| Bảng điều khiển GTK, biểu tượng V/E trên khay | Không | Có |
+| Linux Mint Cinnamon, MATE, Xfce | XApp: nhấp trái chuyển Việt/Anh, nhấp phải mở menu | Linux Mint 22.3 (máy thật) |
+| Ubuntu GNOME | AppIndicator (Ubuntu bật sẵn): bấm vào để mở menu | Ubuntu 22.04, 24.04, 26.04 (Docker, chưa có GNOME thật) |
 
-Cả hai cách đều nên dùng phiên **Xorg (X11)**.
-
-Các bước cài trong README được kiểm tra tự động trên Ubuntu 22.04, 24.04 và 26.04 sạch bằng Docker: cài gói, build, hai script cài đặt, bảng điều khiển và gõ thử qua IBus trên X ảo. Chạy lại bằng `tests/distro/run.sh` (cần Docker). Bộ test này không thay được phiên GNOME thật: dịch vụ systemd của IBus, Wayland và Settings → Input Sources chưa được kiểm tra.
-
-### Cài lần đầu (Ubuntu GNOME)
-
-**1. Cài các gói cần thiết**
-
-```sh
-sudo apt install ibus git golang-go gcc libx11-dev libxtst-dev libgtk-3-dev
-```
-
-**2. Tải mã nguồn**
-
-```sh
-git clone git@github.com:irisvn/ibus-bamboo.git ~/Dev/ibus-bamboo
-```
-
-**3. Build và cài đặt**
-
-Chạy lệnh dưới trong một terminal thông thường, vì lệnh sẽ hỏi mật khẩu `sudo`:
-
-```sh
-cd ~/Dev/ibus-bamboo && scripts/local-install.sh
-```
-
-Script sẽ lần lượt chạy test, build, cài vào `/usr`, rồi khởi động lại IBus. Nếu máy chưa có bamboo, script tự cài đầy đủ engine, icon và file khai báo cho IBus.
-
-**4. Thêm Bamboo vào danh sách bộ gõ** (chỉ cần làm một lần)
-
-Vào **Settings → Keyboard → Input Sources → +**, chọn **Vietnamese → Vietnamese (Bamboo)**.
-
-Hoặc chạy lệnh:
-
-```sh
-gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us'), ('ibus', 'Bamboo')]"
-```
-
-**5. Mở lại các ứng dụng đang chạy** (Zed, trình duyệt…) để chúng kết nối lại với IBus.
-
-### Cài lần đầu (Linux Mint Cinnamon)
-
-Bản này cài vào `~/.local`, kèm bảng điều khiển GTK và biểu tượng V/E trên khay hệ thống.
+Nên dùng phiên **Xorg (X11)**.
 
 <img src="docs/bamboo-panel.png" width="640" alt="Bảng điều khiển Bamboo, trang Chung: kiểu gõ, bảng mã, phím chuyển và chế độ gõ mặc định">
 
-**1. Cài các gói cần thiết**
+### Cài lần đầu
+
+**1. Tải mã nguồn**
 
 ```sh
-sudo apt install ibus git make golang-go gcc libx11-dev libxtst-dev libgtk-3-dev python3-gi gir1.2-gtk-3.0 gir1.2-ibus-1.0 gir1.2-xapp-1.0
-```
-
-Nếu máy chưa dùng IBus, vào **Menu → Input Method** (`im-config`), chọn **IBus**, rồi đăng xuất và đăng nhập lại.
-
-**2. Tải mã nguồn**
-
-```sh
+sudo apt install git
 git clone git@github.com:irisvn/ibus-bamboo.git ~/Dev/ibus-bamboo
 ```
 
-**3. Build và cài đặt** (không cần `sudo`)
+**2. Cài đặt**
+
+Chạy trong một terminal thông thường của phiên desktop, bằng tài khoản thường (không thêm `sudo`, script sẽ tự hỏi mật khẩu khi cần):
 
 ```sh
-cd ~/Dev/ibus-bamboo
-make
-scripts/install-user
-ibus restart --type=direct
+cd ~/Dev/ibus-bamboo && ./install.sh
 ```
 
-**4. Thêm Bamboo vào danh sách bộ gõ** (chỉ cần làm một lần)
+Script lần lượt:
 
-Chạy `ibus-setup`, vào tab **Input Method**, thêm **Vietnamese → Bamboo** và **English (US)**.
+1. Cài các gói còn thiếu (Go, GTK, IBus, thư viện cho biểu tượng khay…).
+2. Chạy test và build engine.
+3. Gỡ bản cài theo tài khoản cũ trong `~/.local`, nếu có.
+4. Cài engine, bảng điều khiển và biểu tượng V/E vào `/usr`.
+5. Khởi động lại IBus.
+6. Thêm Bamboo vào danh sách bộ gõ: trên GNOME là **Settings → Keyboard → Input Sources**, trên desktop khác là danh sách của IBus.
+7. Bật biểu tượng V/E.
 
-**5. Thiết lập trong bảng điều khiển**
+Nếu máy chưa dùng IBus (Linux Mint mặc định), script chọn IBus qua `im-config`. Khi đó cần **đăng xuất rồi đăng nhập lại**.
 
-Mở **Bamboo – Bộ gõ tiếng Việt** từ menu ứng dụng. Ở trang **Chung**, chọn **Chế độ gõ** là **3. ForwardKeyEvent I** (không gạch chân), rồi nhấn **Áp dụng** (hoặc <kbd>Ctrl</kbd>+<kbd>S</kbd>). Các trang khác:
+**3. Thiết lập trong bảng điều khiển**
+
+Mở **Bamboo – Bộ gõ tiếng Việt** từ menu ứng dụng hoặc từ menu của biểu tượng V/E. Ở trang **Chung**, chọn **Chế độ gõ** là **3. ForwardKeyEvent I** (không gạch chân), rồi nhấn **Áp dụng** (hoặc <kbd>Ctrl</kbd>+<kbd>S</kbd>). Các trang khác:
 
 - **Chính tả & dấu**: bỏ dấu tự do, đặt dấu kiểu mới (hoà/hòa), kiểm tra chính tả, gõ đ tự do.
 - **Gõ tắt**: bật/tắt và sửa trực tiếp bảng gõ tắt.
 - **Ứng dụng**: xem, đổi hoặc xoá chế độ gõ đã đặt riêng cho từng ứng dụng, trang web.
 - **Phím tắt**: đổi phím mở menu chế độ gõ (mặc định <kbd>Shift</kbd>+<kbd>~</kbd>), emoji, nhập mã Unicode.
-- **Hệ thống**: tự bật khi đăng nhập, biểu tượng V/E, trình chỉnh sửa nâng cao.
+- **Hệ thống**: biểu tượng V/E, tự bật tiếng Việt khi đăng nhập (trừ GNOME), trình chỉnh sửa nâng cao.
 
 Chế độ đặt riêng cho từng ứng dụng vẫn được ưu tiên hơn chế độ mặc định. Phím chuyển Việt/Anh áp dụng cho toàn bộ IBus.
 
-**6. Biểu tượng V/E**
+**4. Mở lại các ứng dụng đang chạy** (Zed, trình duyệt…) để chúng kết nối lại với IBus.
 
-Script đã thêm hai mục vào **Ứng dụng khởi động** để bật Bamboo và biểu tượng V/E từ lần đăng nhập tiếp theo. Để hiện biểu tượng ngay, chạy `~/.local/bin/bamboo-tray &` một lần. Nhấp trái để chuyển Việt/Anh, nhấp phải để mở bảng điều khiển.
+Gỡ cài đặt: `./install.sh --uninstall`. Cấu hình trong `~/.config/ibus-bamboo` được giữ lại.
 
-**7. Mở lại các ứng dụng đang chạy** để chúng kết nối lại với IBus.
-
-#### Lỡ cài cả hai cách
-
-`scripts/install-user` báo `Bamboo đã được cài vào /usr`, hoặc bảng điều khiển không có tác dụng: gỡ bản trong `/usr` rồi cài lại bản theo tài khoản.
-
-```sh
-cd ~/Dev/ibus-bamboo
-sudo make uninstall PREFIX=/usr
-make
-scripts/install-user
-ibus restart --type=direct
-```
-
-Kiểm tra lại, lệnh dưới phải in ra đường dẫn trong `~/.local`:
-
-```sh
-ibus read-cache | grep -o '<exec>[^<]*bamboo[^<]*</exec>'
-```
+Các bước trên được kiểm tra tự động trên Ubuntu 22.04, 24.04 và 26.04 sạch bằng Docker: cài gói, build, cài đặt, nâng cấp từ bản `~/.local` cũ, bảng điều khiển, biểu tượng khay, gõ thử qua IBus trên X ảo, gỡ cài đặt. Chạy lại bằng `tests/distro/run.sh` (cần Docker). Bộ test không thay được phiên GNOME thật: dịch vụ systemd của IBus, Wayland, cách GNOME hiển thị biểu tượng khay chưa được kiểm tra.
 
 ### Cài extension cho Edge/Chrome
 
@@ -173,31 +112,16 @@ Khi cập nhật mã nguồn (`git pull`), vào `edge://extensions` và bấm n�
 
 ### Cập nhật
 
-Sau khi sửa code hoặc kéo bản mới về, chạy lại đúng lệnh cài đặt.
-
-Ubuntu GNOME (cài vào `/usr`):
+Sau khi sửa code hoặc kéo bản mới về, chạy lại lệnh cài đặt:
 
 ```sh
 cd ~/Dev/ibus-bamboo
 git pull
-scripts/local-install.sh
+./install.sh
 ```
 
-Linux Mint Cinnamon (cài theo tài khoản):
-
-```sh
-cd ~/Dev/ibus-bamboo
-git pull
-make
-scripts/install-user
-ibus restart --type=direct
-```
-
-Với `scripts/local-install.sh`:
-
-- Trước khi ghi đè, script tự sao lưu bản đang dùng thành `/usr/lib/ibus-bamboo/ibus-engine-bamboo.bak-<thời gian>`.
-- Nếu bản build ra giống hệt bản đang cài, script bỏ qua, không làm gì.
-- Chỉ muốn chạy test và build, không cài: `scripts/local-install.sh --build`.
+- Trước khi ghi đè, script sao lưu engine đang dùng thành `/usr/lib/ibus-bamboo/ibus-engine-bamboo.bak-<thời gian>`.
+- Chỉ muốn chạy test và build, không cài: `./install.sh --build`.
 
 Muốn lấy thêm thay đổi mới từ dự án gốc:
 
@@ -205,26 +129,26 @@ Muốn lấy thêm thay đổi mới từ dự án gốc:
 git remote add upstream https://github.com/BambooEngine/ibus-bamboo.git   # chỉ chạy lần đầu
 git fetch upstream
 git merge upstream/master
-scripts/local-install.sh   # hoặc: make && scripts/install-user && ibus restart --type=direct
+./install.sh
 ```
 
 ### Quay lại bản cũ
 
-Với bản cài vào `/usr`: sau mỗi lần cài, `scripts/local-install.sh` in ra lệnh rollback tương ứng. Trên GNOME, lệnh có dạng:
+Sau mỗi lần cài có thay đổi engine, `./install.sh` in ra lệnh rollback tương ứng. Trên GNOME, lệnh có dạng:
 
 ```sh
 sudo install -m755 /usr/lib/ibus-bamboo/ibus-engine-bamboo.bak-<thời gian> /usr/lib/ibus-bamboo/ibus-engine-bamboo
 systemctl --user restart org.freedesktop.IBus.session.GNOME.service
 ```
 
-Với bản cài theo tài khoản: `git checkout` về commit cũ, rồi chạy lại `make && scripts/install-user && ibus restart --type=direct`.
+Hoặc `git checkout` về commit cũ rồi chạy lại `./install.sh`.
 
 ## Sử dụng
 
 ### Bật/tắt tiếng Việt
 
-- Chuyển giữa tiếng Anh và Bamboo: <kbd>Super</kbd>+<kbd>Space</kbd>, theo phím tắt chuyển bộ gõ của GNOME. Trên Linux Mint, dùng phím chuyển của IBus (đặt trong bảng điều khiển Bamboo hoặc `ibus-setup`), hoặc nhấp trái vào biểu tượng V/E.
-- Kiểu gõ mặc định là **Telex**. Có thể đổi sang VNI, VIQR… trong menu Bamboo trên thanh trạng thái của GNOME, hoặc trong bảng điều khiển Bamboo trên Linux Mint.
+- Chuyển giữa tiếng Anh và Bamboo: <kbd>Super</kbd>+<kbd>Space</kbd>, theo phím tắt chuyển bộ gõ của GNOME. Trên Linux Mint, dùng phím chuyển của IBus (đặt trong bảng điều khiển Bamboo hoặc `ibus-setup`), hoặc nhấp trái vào biểu tượng V/E. Trên mọi desktop đều có thể chuyển từ menu của biểu tượng V/E.
+- Kiểu gõ mặc định là **Telex**. Có thể đổi sang VNI, VIQR… trong bảng điều khiển Bamboo, hoặc trong menu Bamboo trên thanh trạng thái của GNOME.
 
 ### Chế độ gõ cho từng ứng dụng
 
@@ -282,9 +206,9 @@ Các trang nội bộ của trình duyệt (`edge://`, trình xem PDF, cửa hà
   ```sh
   systemctl --user restart org.freedesktop.IBus.session.GNOME.service
   ```
-  Trên Linux Mint Cinnamon, IBus không chạy qua systemd, nên dùng `ibus restart --type=direct`.
+  Trên Linux Mint Cinnamon, IBus không chạy qua systemd, nên dùng `ibus restart --type=direct`. `./install.sh` tự chọn đúng cách.
 - Nên dùng phiên **Xorg**. IBus hỗ trợ Wayland chưa tốt.
-- Nếu cài lại `ibus-bamboo` từ PPA hoặc apt, bản sửa sẽ bị ghi đè. Khi đó chạy lại `scripts/local-install.sh`. Với bản cài theo tài khoản, phải gỡ gói apt (`sudo apt remove ibus-bamboo`), nếu không IBus sẽ dùng bản của gói.
+- Không cài kèm gói `ibus-bamboo` từ PPA hoặc apt: gói đó ghi vào cùng chỗ trong `/usr`. `./install.sh` dừng lại nếu thấy gói này và hướng dẫn gỡ (`sudo apt remove ibus-bamboo`).
 
 ## Giấy phép
 

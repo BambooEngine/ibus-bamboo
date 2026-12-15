@@ -1,6 +1,8 @@
 #!/usr/bin/python3
-"""Settings window for the per-user IBus Bamboo installation."""
+"""Settings window for IBus Bamboo (installed by ./install.sh)."""
 import json
+import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -12,20 +14,22 @@ gi.require_version('IBus', '1.0')
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, IBus, Pango
 
 HOME = Path.home()
-LOCAL = HOME / '.local'
-ENGINE = LOCAL / 'lib/ibus-bamboo/ibus-engine-bamboo'
+ENGINE = Path('/usr/lib/ibus-bamboo/ibus-engine-bamboo')
+TRAY = shutil.which('bamboo-tray') or '/usr/bin/bamboo-tray'
 CONFIG_DIR = HOME / '.config/ibus-bamboo'
 CONFIG = CONFIG_DIR / 'ibus-bamboo.config.json'
 MACRO = CONFIG_DIR / 'ibus-bamboo.macro.text'
 MACRO_HEADER = '# DO NOT DELETE THIS LINE*** version=1 ***'
 AUTOSTART = HOME / '.config/autostart'
+SYSTEM_AUTOSTART = Path('/etc/xdg/autostart')
+GNOME = 'GNOME' in os.environ.get('XDG_CURRENT_DESKTOP', '')
 US = 'xkb:us::eng'
 HOT = Gio.Settings.new('org.freedesktop.ibus.general.hotkey')
 
 # Run from the source tree when the assets sit next to this file.
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent if (HERE / 'bamboo-panel.css').exists() and (HERE.parent / 'icons').exists() \
-    else LOCAL / 'share/ibus-bamboo'
+    else Path('/usr/share/ibus-bamboo')
 CSS = HERE / 'bamboo-panel.css' if (HERE / 'bamboo-panel.css').exists() else ASSETS / 'bamboo-panel.css'
 LOGO = str(ASSETS / 'icons/bamboo-panel.svg')
 
@@ -100,20 +104,28 @@ def atomic_write(path, text):
     Path(tmp.name).replace(path)
 
 
+def autostart_file(name):
+    """The user's override in ~/.config/autostart wins over /etc/xdg/autostart (XDG spec)."""
+    user = AUTOSTART / name
+    return user if user.exists() else SYSTEM_AUTOSTART / name
+
+
 def autostart_enabled(name):
-    path = AUTOSTART / name
+    path = autostart_file(name)
     if not path.exists():
         return False
-    return 'X-GNOME-Autostart-enabled=false' not in path.read_text()
+    text = path.read_text()
+    return 'X-GNOME-Autostart-enabled=false' not in text and 'Hidden=true' not in text
 
 
 def set_autostart(name, enabled):
-    path = AUTOSTART / name
-    if not path.exists():
+    source = autostart_file(name)
+    if not source.exists() or autostart_enabled(name) == enabled:
         return
-    lines = [l for l in path.read_text().splitlines() if not l.startswith('X-GNOME-Autostart-enabled=')]
+    lines = [l for l in source.read_text().splitlines()
+             if not l.startswith(('X-GNOME-Autostart-enabled=', 'Hidden='))]
     lines.append('X-GNOME-Autostart-enabled=' + ('true' if enabled else 'false'))
-    atomic_write(path, '\n'.join(lines) + '\n')
+    atomic_write(AUTOSTART / name, '\n'.join(lines) + '\n')
 
 
 def tray_running():
@@ -560,11 +572,14 @@ class Panel(Gtk.Window):
     def page_system(self):
         page = self.add_page('system', 'Hệ thống', None)
         group = self.group(page, 'Khởi động')
-        self.autostart = self.switch(group, 'Bật tiếng Việt khi đăng nhập',
-                                     'Chọn Bamboo làm bộ gõ ngay khi vào máy.',
-                                     autostart_enabled('bamboo-login.desktop'))
+        # On GNOME the input source is chosen in Settings → Input Sources instead.
+        self.autostart = None if GNOME else self.switch(
+            group, 'Bật tiếng Việt khi đăng nhập', 'Chọn Bamboo làm bộ gõ ngay khi vào máy.',
+            autostart_enabled('bamboo-login.desktop'))
         self.tray = self.switch(group, 'Biểu tượng V/E trên khay hệ thống',
-                                'Nhấp trái để chuyển Việt/Anh, nhấp phải để mở bảng điều khiển.',
+                                'Bấm vào biểu tượng để mở menu: chuyển Việt/Anh, mở bảng điều khiển.'
+                                if GNOME else
+                                'Nhấp trái để chuyển Việt/Anh, nhấp phải để mở menu.',
                                 autostart_enabled('bamboo-tray.desktop') or tray_running())
 
         tools = self.group(page, 'Công cụ')
@@ -819,10 +834,11 @@ class Panel(Gtk.Window):
                 Gio.Settings.sync()
                 self.initial_trigger = hotkey
 
-            set_autostart('bamboo-login.desktop', self.autostart.get_active())
+            if self.autostart is not None:
+                set_autostart('bamboo-login.desktop', self.autostart.get_active())
             set_autostart('bamboo-tray.desktop', self.tray.get_active())
             if self.tray.get_active() and not tray_running():
-                spawn(LOCAL / 'bin/bamboo-tray')
+                spawn(TRAY)
             elif not self.tray.get_active() and tray_running():
                 subprocess.run(['pkill', '-f', 'python3 .*bin/bamboo-tray'])
 

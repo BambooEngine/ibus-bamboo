@@ -1,14 +1,10 @@
 #!/bin/sh
-set -eu
-export IBUS_COMPONENT_PATH="/usr/share/ibus/component:$HOME/.local/share/ibus/component"
-for n in $(seq 1 15); do
+# Autostart helper (not on GNOME, where Settings → Input Sources decides):
+# select Bamboo as soon as IBus has started and lists it.
+for n in $(seq 1 20); do
     if ibus list-engine 2>/dev/null | grep -q '  Bamboo - '; then
         ibus engine Bamboo || test "$(ibus engine)" = Bamboo
-        exit 0
-    fi
-    if [ "$n" = 5 ] && ibus engine >/dev/null 2>&1; then
-        ibus write-cache
-        ibus restart --type=direct
+        exit $?
     fi
     sleep 1
 done

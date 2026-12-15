@@ -15,8 +15,7 @@ The fork can also **use a different input mode for each website** in Edge/Chrome
 ## Contents
 
 - [Installation](#installation)
-  - [First install (Ubuntu GNOME)](#first-install-ubuntu-gnome)
-  - [First install (Linux Mint Cinnamon)](#first-install-linux-mint-cinnamon)
+  - [First install](#first-install)
   - [Edge/Chrome extension](#edgechrome-extension)
   - [Updating](#updating)
   - [Rolling back](#rolling-back)
@@ -28,123 +27,63 @@ The fork can also **use a different input mode for each website** in Edge/Chrome
 
 ## Installation
 
-There are two ways to install. **Pick only one**: both register an input method named `Bamboo` with IBus, and with both installed IBus only uses the one in `/usr`. The install scripts stop with an error if they find the other install.
+Every distro installs with one command, `./install.sh`. You get the engine, the **GTK control panel** and the **V/E tray icon**.
 
-| | Install into `/usr` | Per-user install |
+| Desktop | V/E icon | Tested on |
 |---|---|---|
-| For | Ubuntu GNOME | Linux Mint Cinnamon |
-| Tested on | Ubuntu 22.04, Xorg (X11) | Linux Mint 22.3, X11 |
-| Needs `sudo` to install | Yes | No |
-| GTK control panel, V/E tray icon | No | Yes |
+| Linux Mint Cinnamon, MATE, Xfce | XApp: left-click toggles Vietnamese/English, right-click opens the menu | Linux Mint 22.3 (real machine) |
+| Ubuntu GNOME | AppIndicator (enabled by default on Ubuntu): click to open the menu | Ubuntu 22.04, 24.04, 26.04 (Docker, no real GNOME session yet) |
 
-Both work best in an **Xorg (X11)** session.
-
-The README install steps are tested automatically on clean Ubuntu 22.04, 24.04 and 26.04 with Docker: packages, build, both install scripts, the control panel, and typing through IBus on a virtual X server. Rerun them with `tests/distro/run.sh` (needs Docker). This doesn't replace a real GNOME session: the IBus systemd service, Wayland and Settings → Input Sources aren't covered.
-
-### First install (Ubuntu GNOME)
-
-**1. Install the dependencies**
-
-```sh
-sudo apt install ibus git golang-go gcc libx11-dev libxtst-dev libgtk-3-dev
-```
-
-**2. Get the source code**
-
-```sh
-git clone git@github.com:irisvn/ibus-bamboo.git ~/Dev/ibus-bamboo
-```
-
-**3. Build and install**
-
-Run this in a regular terminal, because it asks for your `sudo` password:
-
-```sh
-cd ~/Dev/ibus-bamboo && scripts/local-install.sh
-```
-
-The script runs the tests, builds the engine, installs it into `/usr` and restarts IBus. If bamboo isn't installed yet, it also installs the icons and the IBus component file.
-
-**4. Add Bamboo to your input sources** (you only need to do this once)
-
-Go to **Settings → Keyboard → Input Sources → +** and choose **Vietnamese → Vietnamese (Bamboo)**.
-
-Or run:
-
-```sh
-gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us'), ('ibus', 'Bamboo')]"
-```
-
-**5. Restart any running applications** (Zed, browsers, and so on) so they reconnect to IBus.
-
-### First install (Linux Mint Cinnamon)
-
-This installs into `~/.local`, with a GTK control panel and a V/E icon in the system tray.
+An **Xorg (X11)** session works best.
 
 <img src="docs/bamboo-panel.png" width="640" alt="Bamboo control panel, General page: typing method, charset, switch shortcut and default input mode">
 
-**1. Install the dependencies**
+### First install
+
+**1. Get the source code**
 
 ```sh
-sudo apt install ibus git make golang-go gcc libx11-dev libxtst-dev libgtk-3-dev python3-gi gir1.2-gtk-3.0 gir1.2-ibus-1.0 gir1.2-xapp-1.0
-```
-
-If IBus isn't your input method framework yet, open **Menu → Input Method** (`im-config`), choose **IBus**, then log out and back in.
-
-**2. Get the source code**
-
-```sh
+sudo apt install git
 git clone git@github.com:irisvn/ibus-bamboo.git ~/Dev/ibus-bamboo
 ```
 
-**3. Build and install** (no `sudo` needed)
+**2. Install**
+
+Run this in a regular terminal in your desktop session, as your normal user (no `sudo`; the script asks for your password when it needs it):
 
 ```sh
-cd ~/Dev/ibus-bamboo
-make
-scripts/install-user
-ibus restart --type=direct
+cd ~/Dev/ibus-bamboo && ./install.sh
 ```
 
-**4. Add Bamboo to your input methods** (you only need to do this once)
+The script:
 
-Run `ibus-setup`, open the **Input Method** tab and add **Vietnamese → Bamboo** and **English (US)**.
+1. Installs missing packages (Go, GTK, IBus, tray icon libraries, and so on).
+2. Runs the tests and builds the engine.
+3. Removes an old per-user install from `~/.local`, if there is one.
+4. Installs the engine, control panel and V/E icon into `/usr`.
+5. Restarts IBus.
+6. Adds Bamboo to your input methods: **Settings → Keyboard → Input Sources** on GNOME, the IBus list elsewhere.
+7. Starts the V/E icon.
 
-**5. Configure it in the control panel**
+If IBus isn't your input method framework yet (the Linux Mint default), the script selects it with `im-config`. Then **log out and back in**.
 
-Open **Bamboo – Bộ gõ tiếng Việt** from the application menu. The panel is in Vietnamese. On the **Chung** (General) page, set **Chế độ gõ** (input mode) to **3. ForwardKeyEvent I** (no underline), then click **Áp dụng** (Apply) or press <kbd>Ctrl</kbd>+<kbd>S</kbd>. The other pages:
+**3. Configure it in the control panel**
+
+Open **Bamboo – Bộ gõ tiếng Việt** from the application menu or from the V/E icon's menu. The panel is in Vietnamese. On the **Chung** (General) page, set **Chế độ gõ** (input mode) to **3. ForwardKeyEvent I** (no underline), then click **Áp dụng** (Apply) or press <kbd>Ctrl</kbd>+<kbd>S</kbd>. The other pages:
 
 - **Chính tả & dấu** (spelling & tone marks): free tone placement, new-style tone marks (hoà vs hòa), spell checking, free đ.
 - **Gõ tắt** (macros): turn macros on and edit the macro table.
 - **Ứng dụng** (applications): view, change or remove per-application and per-website input modes.
 - **Phím tắt** (shortcuts): the input mode menu key (<kbd>Shift</kbd>+<kbd>~</kbd> by default), emoji, Unicode hex input.
-- **Hệ thống** (system): turn on at login, the V/E tray icon, the advanced editor.
+- **Hệ thống** (system): the V/E icon, turning Vietnamese on at login (not on GNOME), the advanced editor.
 
 Per-application modes still take precedence over the default mode. The Vietnamese/English switch shortcut applies to all of IBus.
 
-**6. The V/E icon**
+**4. Restart any running applications** (Zed, browsers, and so on) so they reconnect to IBus.
 
-The script adds two **Startup Applications** entries that turn on Bamboo and the V/E icon from your next login. To show the icon right away, run `~/.local/bin/bamboo-tray &` once. Left-click toggles Vietnamese/English, right-click opens the control panel.
+To uninstall: `./install.sh --uninstall`. Your settings in `~/.config/ibus-bamboo` are kept.
 
-**7. Restart any running applications** so they reconnect to IBus.
-
-#### Installed both ways by mistake
-
-If `scripts/install-user` says `Bamboo đã được cài vào /usr`, or the control panel has no effect, remove the `/usr` install and reinstall the per-user one:
-
-```sh
-cd ~/Dev/ibus-bamboo
-sudo make uninstall PREFIX=/usr
-make
-scripts/install-user
-ibus restart --type=direct
-```
-
-To check, this should print a path under `~/.local`:
-
-```sh
-ibus read-cache | grep -o '<exec>[^<]*bamboo[^<]*</exec>'
-```
+These steps are tested automatically on clean Ubuntu 22.04, 24.04 and 26.04 with Docker: packages, build, install, upgrading from the old `~/.local` install, the control panel, the tray icon, typing through IBus on a virtual X server, and uninstalling. Rerun them with `tests/distro/run.sh` (needs Docker). This doesn't replace a real GNOME session: the IBus systemd service, Wayland and how GNOME shows the tray icon aren't covered.
 
 ### Edge/Chrome extension
 
@@ -173,31 +112,16 @@ After updating the source (`git pull`), open `edge://extensions` and click the r
 
 ### Updating
 
-After you change the code or pull new commits, run the same install commands again.
-
-Ubuntu GNOME (installed into `/usr`):
+After you change the code or pull new commits, run the installer again:
 
 ```sh
 cd ~/Dev/ibus-bamboo
 git pull
-scripts/local-install.sh
+./install.sh
 ```
 
-Linux Mint Cinnamon (per-user install):
-
-```sh
-cd ~/Dev/ibus-bamboo
-git pull
-make
-scripts/install-user
-ibus restart --type=direct
-```
-
-With `scripts/local-install.sh`:
-
-- Before replacing anything, the script backs up the current engine as `/usr/lib/ibus-bamboo/ibus-engine-bamboo.bak-<timestamp>`.
-- If the new build is identical to the installed engine, the script does nothing.
-- To run the tests and build without installing: `scripts/local-install.sh --build`.
+- Before replacing the engine, the script backs it up as `/usr/lib/ibus-bamboo/ibus-engine-bamboo.bak-<timestamp>`.
+- To run the tests and build without installing: `./install.sh --build`.
 
 To pull in new changes from the original project:
 
@@ -205,26 +129,26 @@ To pull in new changes from the original project:
 git remote add upstream https://github.com/BambooEngine/ibus-bamboo.git   # first time only
 git fetch upstream
 git merge upstream/master
-scripts/local-install.sh   # or: make && scripts/install-user && ibus restart --type=direct
+./install.sh
 ```
 
 ### Rolling back
 
-For the `/usr` install: after each install, `scripts/local-install.sh` prints the matching rollback command. On GNOME it looks like this:
+When an install replaces the engine, `./install.sh` prints the matching rollback command. On GNOME it looks like this:
 
 ```sh
 sudo install -m755 /usr/lib/ibus-bamboo/ibus-engine-bamboo.bak-<timestamp> /usr/lib/ibus-bamboo/ibus-engine-bamboo
 systemctl --user restart org.freedesktop.IBus.session.GNOME.service
 ```
 
-For the per-user install: `git checkout` an older commit, then run `make && scripts/install-user && ibus restart --type=direct` again.
+Or `git checkout` an older commit and run `./install.sh` again.
 
 ## Usage
 
 ### Turning Vietnamese on and off
 
-- To switch between English and Bamboo, press <kbd>Super</kbd>+<kbd>Space</kbd> (GNOME's input source shortcut). On Linux Mint, use the IBus switch shortcut (set in the Bamboo control panel or `ibus-setup`), or left-click the V/E icon.
-- The default typing method is **Telex**. You can switch to VNI, VIQR and others from the Bamboo menu in the GNOME top bar, or in the Bamboo control panel on Linux Mint.
+- To switch between English and Bamboo, press <kbd>Super</kbd>+<kbd>Space</kbd> (GNOME's input source shortcut). On Linux Mint, use the IBus switch shortcut (set in the Bamboo control panel or `ibus-setup`), or left-click the V/E icon. On every desktop you can also switch from the V/E icon's menu.
+- The default typing method is **Telex**. You can switch to VNI, VIQR and others in the Bamboo control panel, or from the Bamboo menu in the GNOME top bar.
 
 ### Per-application input modes
 
@@ -282,9 +206,9 @@ Browser pages (`edge://`, the PDF viewer, the extension store) cannot run extens
   ```sh
   systemctl --user restart org.freedesktop.IBus.session.GNOME.service
   ```
-  On Linux Mint Cinnamon, IBus doesn't run under systemd, so use `ibus restart --type=direct`.
+  On Linux Mint Cinnamon, IBus doesn't run under systemd, so use `ibus restart --type=direct`. `./install.sh` picks the right one.
 - Prefer an **Xorg** session. IBus support for Wayland is still limited.
-- Reinstalling `ibus-bamboo` from the PPA or apt overwrites this fork's engine. If that happens, run `scripts/local-install.sh` again. The per-user install needs the apt package removed (`sudo apt remove ibus-bamboo`), otherwise IBus uses the package's engine.
+- Don't install the `ibus-bamboo` package from the PPA or apt alongside: it writes to the same places in `/usr`. `./install.sh` stops if it finds that package and tells you how to remove it (`sudo apt remove ibus-bamboo`).
 
 ## License
 
