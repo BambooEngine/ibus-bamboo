@@ -20,12 +20,19 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 
+	"ibus-bamboo/config"
+	"ibus-bamboo/ui"
+
+	bamboo "github.com/BambooEngine/bamboo-core"
 	ibus "github.com/BambooEngine/goibus"
 )
 
@@ -51,9 +58,26 @@ func main() {
 	if hasGnome("XDG_CURRENT_DESKTOP") || hasGnome("DESKTOP_SESSION") || hasGnome("GDMSESSION") {
 		isGnome = true
 	}
+	settings := flag.Bool("settings-json", false, "Print settings for the Bamboo control panel")
+	advanced := flag.Bool("advanced", false, "Open the advanced editor")
 	flag.Parse()
+	if *settings {
+		json.NewEncoder(os.Stdout).Encode(map[string]interface{}{
+			"config":   config.LoadConfig("bamboo"),
+			"charsets": bamboo.GetCharsetNames(),
+		})
+		return
+	}
+	if *advanced {
+		runtime.LockOSThread()
+		initConfigFiles("bamboo")
+		ui.OpenGUI("bamboo")
+		return
+	}
 	if *embedded {
-		os.Chdir(DataDir)
+		if err := os.Chdir(filepath.Join(filepath.Dir(os.Args[0]), "../../share/ibus-bamboo")); err != nil {
+			os.Chdir(DataDir)
+		}
 	}
 	if isWayland && !isGnome {
 		go wlGetFocusWindowClass()

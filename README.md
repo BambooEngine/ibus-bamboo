@@ -29,6 +29,32 @@ Ngoài ra, bản fork cho phép **đặt chế độ gõ riêng cho từng trang
 
 Đã kiểm tra trên Ubuntu 22.04, GNOME, phiên **Xorg (X11)**.
 
+### Bảng điều khiển trên Linux Mint Cinnamon
+
+Bản cài theo tài khoản có bảng điều khiển GTK và biểu tượng V/E trên khay hệ thống.
+Đã thử trên Linux Mint 22.3 Cinnamon với X11. Chọn cách này thay cho bước cài vào
+`/usr` bên dưới. Tránh đăng ký đồng thời hai bản Bamboo với IBus.
+
+<img src="docs/bamboo-panel.png" width="490" alt="Bảng điều khiển Bamboo với Telex, Unicode và chế độ gõ trực tiếp">
+
+Từ thư mục mã nguồn, chạy trong phiên đang sử dụng IBus.
+
+```sh
+sudo apt install ibus make golang-go gcc libx11-dev libxtst-dev libgtk-3-dev python3-gi gir1.2-gtk-3.0 gir1.2-ibus-1.0 gir1.2-xapp-1.0
+make
+scripts/install-user
+ibus restart --type=direct
+```
+
+Trong `ibus-setup`, thêm **Vietnamese → Bamboo** và **English (US)**.
+Mở **Bamboo – Bộ gõ tiếng Việt** từ menu ứng dụng. Chọn **Gõ trực tiếp**
+để dùng chế độ 3 khi chuyển từ Pre-edit, rồi nhấn **Áp dụng**.
+Các chế độ riêng cho từng ứng dụng vẫn được ưu tiên. Thay đổi phím chuyển sẽ áp dụng cho toàn bộ IBus.
+
+Hai mục trong **Ứng dụng khởi động** sẽ bật Bamboo và biểu tượng V/E từ lần đăng nhập tiếp theo.
+Để hiện biểu tượng ngay, chạy `~/.local/bin/bamboo-tray &` một lần.
+Nhấp trái để chuyển Việt/Anh, nhấp phải để mở bảng điều khiển.
+
 ### Cài lần đầu
 
 **1. Cài các gói cần thiết**
