@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+export IBUS_COMPONENT_PATH="/usr/share/ibus/component:$HOME/.local/share/ibus/component"
+for n in $(seq 1 15); do
+    if ibus list-engine 2>/dev/null | grep -q '  Bamboo - '; then
+        ibus engine Bamboo || test "$(ibus engine)" = Bamboo
+        exit 0
+    fi
+    if [ "$n" = 5 ] && ibus engine >/dev/null 2>&1; then
+        ibus write-cache
+        ibus restart --type=direct
+    fi
+    sleep 1
+done
+exit 1
