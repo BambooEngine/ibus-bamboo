@@ -24,3 +24,6 @@ debian/*
 ibus-engine-*
 keyboard-shortcut-editor
 macro-editor
+
+# Distro test results
+tests/distro/out/
